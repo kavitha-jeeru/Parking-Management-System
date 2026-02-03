@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Parking System</title>
+<script src="https://code.jquery.com/jquery-4.0.0.js" integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U=" crossorigin="anonymous"></script>
+<style>
+.login-page {
+  width: 320px;
+  padding: 20px;
+  border: 5px solid black;
+  border-radius:8px;
+  text-align: center;
+  margin-top: 150px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.main-page {
+  text-align: center;
+  margin-top: 20px;
+}
+
+button {
+  margin-right: 20px;
+  padding: 20px;
+}
+
+.parking-page {
+  display: none;
+}
+
+#loginBtn {
+  padding: 0px;
+  width:100px;
+  height:30px;
+}
+
+.input-area {
+  margin-top: 30px;
+  text-align: center;
+  display: none;
+}
+
+#submitBtn {
+  width: 80px;
+  height: 30px;
+  padding: 0;
+}
+
+.entryform {
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+}
+
+.sub {
+  width: 300px;
+  height: 300px;
+  border: 1px solid black;
+  text-align: center;
+  padding: 5px;
+  font-size: 18px;
+}
+
+.slot {
+  width: 150px;
+  height: 50px;
+  border: 1px solid black;
+  background-color: lightgreen;
+  margin: 5px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#summaryArea {
+  margin-top: 20px;
+  width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 2px solid black;
+  display: none;
+}
+
+.row {
+  display: flex;
+}
+
+.cell {
+  flex: 1;
+  padding: 8px;
+  font-family: monospace;
+  text-align: center;
+  border-right: 1px solid black;
+  border-bottom: 1px solid black;
+}
+
+.header {
+  background-color: lightgray;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-page" id="loginPage">
+  <h2>Login</h2>
+  <span>Username :</span>
+  <input type="text" id="username"><br><br>
+  <span>Password :</span>
+  <input type="password" id="password"><br><br>
+  <button id="loginBtn">Login</button>
+  <div id="msg"></div>
+</div>
+
+<div class="parking-page" id="parkingPage">
+
+<div class="main-page">
+  <h3>Parking Management System</h3>
+  <button id="btn4">Entry 4W</button>
+  <button id="btn2">Entry 2W</button>
+  <button id="btnSummary">Parking Summary</button>
+  <button id="logoutBtn">Logout</button>
+</div>
+
+<div class="input-area" id="inputBox">
+  <span id="currentType"></span><br><br>
+  Name of the owner: <input type="text" id="owner"><br><br>
+  Vehicle Number: <input type="text" id="vehicle"><br><br>
+  <button id="submitBtn">Submit</button>
+</div>
+
+<div id="summaryArea"></div>
+
+<div class="entryform">
+  <div class="sub">
+    <h4>4W Parking Slot</h4>
+    <div class="slot" id="fw1">1</div>
+    <div class="slot" id="fw2">2</div>
+    <div class="slot" id="fw3">3</div>
+    <div class="slot" id="fw4">4</div>
+  </div>
+
+  <div class="sub">
+    <h4>2W Parking Slot</h4>
+    <div class="slot" id="tw1">1</div>
+    <div class="slot" id="tw2">2</div>
+    <div class="slot" id="tw3">3</div>
+    <div class="slot" id="tw4">4</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var currentType = "";
+var count4 = 0;
+var count2 = 0;
+var names = [];
+var vehicles = [];
+var types = [];
+
+$("#loginBtn").on("click", function() {
+  var user = $("#username").val();
+  var pass = $("#password").val();
+
+  if(user === "" || pass === "") {
+    $("#msg").text("Please fill the required details").css("color","red");
+    return;
+  }
+
+  if(user === "park" && pass === "123") {
+    $("#msg").text("Login Successful")
+             .css("color","green");
+    $("#loginPage").hide();
+    $("#parkingPage").show();
+  } else {
+    $("#msg").text("Invalid Username/Password")
+             .css("color","red");
+  }
+});
+
+$("#logoutBtn").on("click", function() {
+  $("#username").val("");
+  $("#password").val("");
+  $("#msg").text("");
+
+  names = [];
+  vehicles = [];
+  types = [];
+  count4 = 0;
+  count2 = 0;
+
+  $("#summaryArea").hide()
+                   .html("");
+
+  $("#inputBox").hide();
+
+  $(".slot").css("background-color","lightgreen")
+            .html("");
+
+  $("#parkingPage").hide();
+  $("#loginPage").show();
+});
+
+$("#btn4").on("click", function () {
+  inputFieldType("4");
+});
+
+$("#btn2").on("click", function () {
+  inputFieldType("2");
+});
+
+$("#btnSummary").on("click", function () {
+  parkingSummaryForm();
+});
+
+$("#submitBtn").on("click", function () {
+  submitForm();
+});
+
+function inputFieldType(type) {
+  currentType = type;
+  $("#inputBox").show();
+  $("#currentType").text(type == "4" ? "4W Registration Form" : "2W Registration Form");
+}
+
+function submitForm() {
+  var owner = $("#owner").val();
+  var vehicle = $("#vehicle").val();
+
+  if (currentType == "4") {
+    if (count4 >= 4) {
+      $("#currentType").text("4W Parking is full");
+      return;
+    }
+    count4++;
+    $("#fw"+count4).css("background-color","red")
+                   .html(owner + "<br>" + vehicle);
+    names.push(owner);
+    vehicles.push(vehicle);
+    types.push("4W");
+  }
+
+  else if (currentType == "2") {
+    if (count2 >= 4) {
+      $("#currentType").text("2W Parking is full");
+      return;
+    }
+    count2++;
+    $("#tw"+count2).css("background-color","red")
+                   .html(owner + "<br>" + vehicle);
+    names.push(owner);
+    vehicles.push(vehicle);
+    types.push("2W");
+  }
+}
+
+function parkingSummaryForm() {
+  var summaryDisplay = $("#summaryArea");
+  summaryDisplay.show();
+  summaryDisplay.html("");
+
+  if (names.length === 0) {
+    summaryDisplay.html("<div style='text-align:center; padding:10px;'>No entries yet</div>");
+    return;
+  }
+
+  var header = "<div class='row header'>" +
+               "<div class='cell'>Name</div>" +
+               "<div class='cell'>Vehicle No</div>" +
+               "<div class='cell'>Type</div>" +
+               "</div>";
+
+  summaryDisplay.html(header);
+
+  for (var i = 0; i < names.length; i++) {
+    var row = "<div class='row'>" +
+              "<div class='cell'>" + names[i] + "</div>" +
+              "<div class='cell'>" + vehicles[i] + "</div>" +
+              "<div class='cell'>" + types[i] + "</div>" +
+              "</div>";
+    summaryDisplay.append(row);
+  }
+}
+</script>
+
+</body>
+</html>

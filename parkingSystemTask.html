@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Parking System</title>
+
+<style>
+.main-page {
+  text-align: center;
+  margin-top: 20px;
+}
+button {
+  margin-right: 20px;
+  padding: 20px;
+}
+.input-area {
+  margin-top: 30px;
+  text-align: center;
+  display: none;
+}
+#submitBtn {
+  width: 80px;
+  height: 30px;
+  padding: 0;
+  text-align: center;
+}
+
+.entryform {
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+}
+
+.sub {
+  width: 300px;
+  height: 300px;
+  border: 1px solid black;
+  text-align: center;
+  padding: 5px;
+  font-size: 18px;
+}
+
+.slot {
+  width: 150px;
+  height: 50px;
+  border: 1px solid black;
+  background-color: lightgreen;
+  margin: 5px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+#summaryArea {
+  margin-top: 20px;
+  width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 2px solid black;
+  display: none;
+}
+
+.row {
+  display: flex;
+}
+
+.cell {
+  flex: 1;
+  padding: 8px;
+  font-family: monospace;
+  text-align: center;
+  border-right: 1px solid black;
+  border-bottom: 1px solid black;
+}
+
+.header {
+  background-color: lightgray;
+  font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main-page">
+  <h3>Parking Management System</h3>
+  <button onclick="inputFieldType('4')">Entry 4W</button>
+  <button onclick="inputFieldType('2')">Entry 2W</button>
+  <button onclick="parkingSummaryForm()">Parking Summary</button>
+</div>
+
+<div class="input-area" id="inputBox">
+  <span id="currentType"></span><br><br>
+  Name of the owner: <input type="text" id="owner"><br><br>
+  Vehicle Number: <input type="text" id="vehicle"><br><br>
+  <button id="submitBtn" onclick="submitForm()">Submit</button>
+</div>
+
+<div id="summaryArea"></div>
+
+<div class="entryform">
+  <div class="sub">
+    <h4>4W Parking Slot</h4>
+    <div class="slot" id="fw1">1</div>
+    <div class="slot" id="fw2">2</div>
+    <div class="slot" id="fw3">3</div>
+    <div class="slot" id="fw4">4</div>
+  </div>
+
+  <div class="sub">
+    <h4>2W Parking Slot</h4>
+    <div class="slot" id="tw1">1</div>
+    <div class="slot" id="tw2">2</div>
+    <div class="slot" id="tw3">3</div>
+    <div class="slot" id="tw4">4</div>
+  </div>
+</div>
+
+<script>
+var currentType = "";
+var count4 = 0;
+var count2 = 0;
+var names = [];
+var vehicles = [];
+var types = [];
+
+function inputFieldType(type) {
+  currentType = type;
+  document.getElementById("inputBox").style.display = "block";
+  document.getElementById("currentType").innerText =
+    type == "4" ? "4W Registration Form" : "2W Registration Form";
+}
+
+function submitForm() {
+  var owner = document.getElementById("owner").value;
+  var vehicle = document.getElementById("vehicle").value;
+
+  if (currentType == "4") {
+    if (count4 >= 4) {
+      document.getElementById("currentType").innerText = "4W Parking is full";
+      return;
+    }
+    count4++;
+    var slot = document.getElementById("fw" + count4);
+    slot.style.backgroundColor = "red";
+    slot.innerHTML = owner + "<br>" + vehicle;
+    names.push(owner);
+    vehicles.push(vehicle);
+    types.push("4W");
+  }
+
+  else if (currentType == "2") {
+    if (count2 >= 4) {
+      document.getElementById("currentType").innerText = "2W Parking is full";
+      return;
+    }
+    count2++;
+    var slot2 = document.getElementById("tw" + count2);
+    slot2.style.backgroundColor = "red";
+    slot2.innerHTML = owner + "<br>" + vehicle;
+    names.push(owner);
+    vehicles.push(vehicle);
+    types.push("2W");
+  }
+}
+
+function parkingSummaryForm() {
+  var summaryDisplay = document.getElementById("summaryArea");
+  summaryDisplay.style.display = "block";
+  summaryDisplay.innerHTML = "";
+ 
+  if (names.length === 0) {
+    summaryDisplay.innerHTML = "<div style='text-align:center; padding:10px;'>No entries yet</div>";
+    return;
+  }
+
+  var header = "<div class='row header'>" +
+               "<div class='cell'>Name</div>" +
+               "<div class='cell'>Vehicle No</div>" +
+               "<div class='cell'>Type</div>" +
+               "</div>";
+
+  summaryDisplay.innerHTML = header;
+
+  for (var i = 0; i < names.length; i++) {
+    var row = "<div class='row'>" +
+              "<div class='cell'>" + names[i] + "</div>" +
+              "<div class='cell'>" + vehicles[i] + "</div>" +
+              "<div class='cell'>" + types[i] + "</div>" +
+              "</div>";
+    summaryDisplay.innerHTML += row;
+  }
+}
+</script>
+
+</body>
+</html>
